@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales & Demand Forecasting</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <h1 class="logo">📈 Sales Forecasting</h1>
+                <p class="tagline">ML-Powered Demand Prediction System</p>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Step 1: Upload Section -->
+        <section class="card step">
+            <h2 class="step-title">Step 1: Upload Your Dataset</h2>
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📁</div>
+                <h3>Drag & Drop or Click to Upload</h3>
+                <p>Accepted format: CSV (with Date and Sales columns)</p>
+                <input type="file" id="fileInput" accept=".csv" hidden>
+            </div>
+            <div class="file-info" id="fileInfo" style="display: none;">
+                <p><strong>File:</strong> <span id="fileName"></span></p>
+                <p><strong>Status:</strong> <span id="fileStatus" class="status-processing">Processing...</span></p>
+            </div>
+        </section>
+
+        <!-- Dataset Summary -->
+        <section class="card" id="summarySection" style="display: none;">
+            <h2 class="step-title">Dataset Summary</h2>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <span class="label">Total Records:</span>
+                    <span class="value" id="totalRecords">-</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Date Range:</span>
+                    <span class="value" id="dateRange">-</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Average Sales:</span>
+                    <span class="value" id="avgSales">-</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Sales Range:</span>
+                    <span class="value" id="salesRange">-</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2: Train Model Section -->
+        <section class="card step" id="trainSection" style="display: none;">
+            <h2 class="step-title">Step 2: Train ML Models</h2>
+            <p class="description">Click the button below to train three machine learning models and compare their
+                performance.</p>
+            <button class="btn btn-primary" id="trainBtn" onclick="trainModel()">
+                🤖 Train Models
+            </button>
+            <div class="loading" id="trainLoading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Training models... This may take a moment.</p>
+            </div>
+        </section>
+
+        <!-- Model Performance Section -->
+        <section class="card" id="performanceSection" style="display: none;">
+            <h2 class="step-title">Model Performance Metrics</h2>
+            <div class="models-comparison">
+                <table class="metrics-table">
+                    <thead>
+                        <tr>
+                            <th>Model Name</th>
+                            <th>MAE</th>
+                            <th>RMSE</th>
+                            <th>R² Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="metricsBody">
+                    </tbody>
+                </table>
+            </div>
+            <div class="best-model-info">
+                <p>✅ <strong>Best Model Selected:</strong> <span id="bestModel"></span></p>
+            </div>
+        </section>
+
+        <!-- Step 3: Visualizations Section -->
+        <section class="card step" id="visualSection" style="display: none;">
+            <h2 class="step-title">Step 3: Data Analysis & Visualizations</h2>
+            <div class="charts-container">
+                <div class="chart-item">
+                    <h3>Sales Trend</h3>
+                    <img id="trendChart" src="" alt="Sales Trend" class="chart-image">
+                </div>
+                <div class="chart-item">
+                    <h3>Monthly Sales</h3>
+                    <img id="monthlyChart" src="" alt="Monthly Sales" class="chart-image">
+                </div>
+                <div class="chart-item">
+                    <h3>Sales Distribution</h3>
+                    <img id="distributionChart" src="" alt="Sales Distribution" class="chart-image">
+                </div>
+                <div class="chart-item">
+                    <h3>Correlation Heatmap</h3>
+                    <img id="correlationChart" src="" alt="Correlation Heatmap" class="chart-image">
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 4: Forecasting Section -->
+        <section class="card step" id="forecastSection" style="display: none;">
+            <h2 class="step-title">Step 4: Generate 30-Day Forecast</h2>
+            <p class="description">Generate sales predictions for the next 30 days using your trained model.</p>
+            <button class="btn btn-primary" id="forecastBtn" onclick="generateForecast()">
+                🔮 Generate Forecast
+            </button>
+            <div class="loading" id="forecastLoading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Generating forecast... Please wait.</p>
+            </div>
+        </section>
+
+        <!-- Forecast Results Section -->
+        <section class="card" id="forecastResultsSection" style="display: none;">
+            <h2 class="step-title">Forecast Results</h2>
+            <div class="forecast-summary">
+                <p class="forecast-info">Forecast data for the next 30 days has been generated. Download the predictions
+                    or view them below.</p>
+            </div>
+            <div class="table-container">
+                <table class="forecast-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Predicted Sales</th>
+                        </tr>
+                    </thead>
+                    <tbody id="forecastBody">
+                    </tbody>
+                </table>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-success" onclick="downloadForecast()">
+                    📥 Download Forecast CSV
+                </button>
+                <button class="btn btn-secondary" onclick="downloadModel()">
+                    💾 Download Model
+                </button>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="card features">
+            <h2 class="step-title">Key Features</h2>
+            <div class="features-grid">
+                <div class="feature">
+                    <span class="feature-icon">📊</span>
+                    <h3>Data Analysis</h3>
+                    <p>Comprehensive EDA with visualizations</p>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">🤖</span>
+                    <h3>ML Models</h3>
+                    <p>3 advanced algorithms trained & compared</p>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">📈</span>
+                    <h3>30-Day Forecast</h3>
+                    <p>Accurate demand predictions</p>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">💾</span>
+                    <h3>Export Options</h3>
+                    <p>Download CSV and trained models</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2024 Sales Forecasting System. All rights reserved.</p>
+            <p>Powered by Python, Flask, and Machine Learning</p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Upload area functionality
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#2E86AB';
+            uploadArea.style.backgroundColor = '#f0f5f9';
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = '#ddd';
+            uploadArea.style.backgroundColor = '#fff';
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#ddd';
+            uploadArea.style.backgroundColor = '#fff';
+            handleFile(e.dataTransfer.files[0]);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFile(e.target.files[0]);
+        });
+
+        async function handleFile(file) {
+            if (!file || !file.name.endsWith('.csv')) {
+                alert('Please upload a CSV file');
+                return;
+            }
+
+            document.getElementById('fileInfo').style.display = 'block';
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileStatus').textContent = 'Processing...';
+            document.getElementById('fileStatus').className = 'status-processing';
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('fileStatus').textContent = 'Uploaded Successfully ✓';
+                    document.getElementById('fileStatus').className = 'status-success';
+
+                    // Show summary
+                    document.getElementById('summarySection').style.display = 'block';
+                    document.getElementById('totalRecords').textContent = data.summary.rows;
+                    document.getElementById('dateRange').textContent = data.summary.date_range;
+                    document.getElementById('avgSales').textContent = '$' + data.summary.sales_mean.toFixed(2);
+                    document.getElementById('salesRange').textContent = '$' + data.summary.sales_min.toFixed(2) + ' - $' + data.summary.sales_max.toFixed(2);
+
+                    // Show train section
+                    document.getElementById('trainSection').style.display = 'block';
+                } else {
+                    document.getElementById('fileStatus').textContent = 'Error: ' + data.error;
+                    document.getElementById('fileStatus').className = 'status-error';
+                }
+            } catch (error) {
+                document.getElementById('fileStatus').textContent = 'Error: ' + error.message;
+                document.getElementById('fileStatus').className = 'status-error';
+            }
+        }
+
+        async function trainModel() {
+            document.getElementById('trainLoading').style.display = 'block';
+            document.getElementById('trainBtn').disabled = true;
+
+            try {
+                const response = await fetch('/train', { method: 'POST' });
+                const data = await response.json();
+
+                if (data.success) {
+                    // Show performance section
+                    document.getElementById('performanceSection').style.display = 'block';
+                    document.getElementById('bestModel').textContent = data.best_model;
+
+                    // Populate metrics table
+                    let metricsHtml = '';
+                    for (const [modelName, metrics] of Object.entries(data.metrics)) {
+                        metricsHtml += `
+                            <tr>
+                                <td><strong>${modelName}</strong></td>
+                                <td>${metrics.MAE}</td>
+                                <td>${metrics.RMSE}</td>
+                                <td>${metrics.R2}</td>
+                            </tr>
+                        `;
+                    }
+                    document.getElementById('metricsBody').innerHTML = metricsHtml;
+
+                    // Show visualizations
+                    document.getElementById('visualSection').style.display = 'block';
+                    loadVisualizations();
+
+                    // Show forecast section
+                    document.getElementById('forecastSection').style.display = 'block';
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error training model: ' + error.message);
+            } finally {
+                document.getElementById('trainLoading').style.display = 'none';
+                document.getElementById('trainBtn').disabled = false;
+            }
+        }
+
+        async function loadVisualizations() {
+            try {
+                const response = await fetch('/visualize');
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('trendChart').src = 'data:image/png;base64,' + data.visualizations.trend;
+                    document.getElementById('monthlyChart').src = 'data:image/png;base64,' + data.visualizations.monthly;
+                    document.getElementById('distributionChart').src = 'data:image/png;base64,' + data.visualizations.distribution;
+                    document.getElementById('correlationChart').src = 'data:image/png;base64,' + data.visualizations.correlation;
+                }
+            } catch (error) {
+                console.error('Error loading visualizations:', error);
+            }
+        }
+
+        async function generateForecast() {
+            document.getElementById('forecastLoading').style.display = 'block';
+            document.getElementById('forecastBtn').disabled = true;
+
+            try {
+                const response = await fetch('/forecast', { method: 'POST' });
+                const data = await response.json();
+
+                if (data.success) {
+                    // Show results section
+                    document.getElementById('forecastResultsSection').style.display = 'block';
+
+                    // Populate forecast table
+                    let forecastHtml = '';
+                    data.forecast.forEach((row) => {
+                        forecastHtml += `
+                            <tr>
+                                <td>${row.Date}</td>
+                                <td>$${row.Predicted_Sales.toFixed(2)}</td>
+                            </tr>
+                        `;
+                    });
+                    document.getElementById('forecastBody').innerHTML = forecastHtml;
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error generating forecast: ' + error.message);
+            } finally {
+                document.getElementById('forecastLoading').style.display = 'none';
+                document.getElementById('forecastBtn').disabled = false;
+            }
+        }
+
+        function downloadForecast() {
+            window.location.href = '/download-forecast';
+        }
+
+        function downloadModel() {
+            window.location.href = '/download-model';
+        }
+    </script>
+</body>
+
+</html>
